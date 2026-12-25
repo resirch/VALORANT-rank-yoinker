@@ -83,9 +83,11 @@ def find_parties(puuids: list[str], Requests_obj, log_func, current_teams: dict[
 
     log_func(f"Fetching recent match history for {len(puuids)} players...")
     for puuid in puuids:
-        if puuid not in match_history_cache:
+        # An empty history can also mean that the request failed, so ask again.
+        if not match_history_cache.get(puuid):
             # Use the updated history function
             match_history_cache[puuid] = get_recent_match_history(puuid, Requests_obj, log_func)
+            time.sleep(0.1) 
 
     log_func("Finished fetching history. Identifying parties...")
     log_func(f"Match History Cache Contents: {match_history_cache}") 
