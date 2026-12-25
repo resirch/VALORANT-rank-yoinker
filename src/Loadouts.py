@@ -20,6 +20,8 @@ class Loadouts:
         weaponLists = {}
         valApiWeapons = requests.get(
             "https://valorant-api.com/v1/weapons").json()
+        # Several megabytes: parse it once, not for every player.
+        valoApiSkins = valoApiSkins.json()
         if state == "game":
             team_id = "Blue"
             PlayerInventorys = self.Requests.fetch(
@@ -49,13 +51,11 @@ class Loadouts:
                     skin_id = \
                         inv["Items"][weapon["uuid"].lower()]["Sockets"]["bcef87d6-209b-46c6-8b19-fbe40bd95abc"]["Item"][
                             "ID"]
-                    json_data = valoApiSkins.json()
-
-                    if "data" not in json_data:
+                    if "data" not in valoApiSkins:
                         self.log("Skins API response missing 'data'.")
                         return None
 
-                    for skin in json_data["data"]:
+                    for skin in valoApiSkins["data"]:
                         if skin_id.lower() == skin["uuid"].lower():
                             rgb_color = self.colors.get_rgb_color_from_skin(
                                 skin["uuid"].lower(), valoApiSkins)
@@ -96,14 +96,14 @@ class Loadouts:
     def convertLoadoutToJsonArray(self, PlayerInventorys, players, state, names):
         # get agent dict from main in future
         # names = self.namesClass.get_names_from_puuids(players)
-        valoApiSprays = requests.get("https://valorant-api.com/v1/sprays")
-        valoApiWeapons = requests.get("https://valorant-api.com/v1/weapons")
-        valoApiBuddies = requests.get("https://valorant-api.com/v1/buddies")
-        valoApiAgents = requests.get("https://valorant-api.com/v1/agents")
+        valoApiSprays = requests.get("https://valorant-api.com/v1/sprays").json()
+        valoApiWeapons = requests.get("https://valorant-api.com/v1/weapons").json()
+        valoApiBuddies = requests.get("https://valorant-api.com/v1/buddies").json()
+        valoApiAgents = requests.get("https://valorant-api.com/v1/agents").json()
         valoApiTitles = requests.get(
-            "https://valorant-api.com/v1/playertitles")
+            "https://valorant-api.com/v1/playertitles").json()
         valoApiPlayerCards = requests.get(
-            "https://valorant-api.com/v1/playercards")
+            "https://valorant-api.com/v1/playercards").json()
 
         final_final_json = {"Players": {},
                             "time": int(time.time()),
@@ -138,7 +138,7 @@ class Loadouts:
                 PlayerInventory = loadout_entry
 
                 if hide_names:
-                    for agent in valoApiAgents.json()["data"]:
+                    for agent in valoApiAgents["data"]:
                         if agent["uuid"] == player["CharacterID"]:
                             final_json[subject].update(
                                 {"Name": agent["displayName"]})
@@ -152,17 +152,17 @@ class Loadouts:
                 final_json[subject].update(
                     {"Level": player["PlayerIdentity"]["AccountLevel"]})
 
-                for title in valoApiTitles.json()["data"]:
+                for title in valoApiTitles["data"]:
                     if title["uuid"] == player["PlayerIdentity"]["PlayerTitleID"]:
                         final_json[subject].update(
                             {"Title": title["titleText"]})
 
-                for PCard in valoApiPlayerCards.json()["data"]:
+                for PCard in valoApiPlayerCards["data"]:
                     if PCard["uuid"] == player["PlayerIdentity"]["PlayerCardID"]:
                         final_json[subject].update(
                             {"PlayerCard": PCard["largeArt"]})
 
-                for agent in valoApiAgents.json()["data"]:
+                for agent in valoApiAgents["data"]:
                     if agent["uuid"] == player["CharacterID"]:
                         final_json[subject].update(
                             {"AgentArtworkName": agent["displayName"] + "Artwork"})
@@ -175,7 +175,7 @@ class Loadouts:
                 ]
                 for j, spray in enumerate(spray_selections):
                     final_json[subject]["Sprays"].update({j: {}})
-                    for sprayValApi in valoApiSprays.json()["data"]:
+                    for sprayValApi in valoApiSprays["data"]:
                         if spray["AssetID"].lower() == sprayValApi["uuid"].lower():
                             final_json[subject]["Sprays"][j].update({
                                 "displayName": sprayValApi["displayName"],
@@ -200,7 +200,7 @@ class Loadouts:
 
                     for socket in PlayerInventory["Items"][skin]["Sockets"]:
                         if sockets["skin_buddy"] == socket:
-                            for buddy in valoApiBuddies.json()["data"]:
+                            for buddy in valoApiBuddies["data"]:
                                 if buddy["uuid"] == PlayerInventory["Items"][skin]["Sockets"][socket]["Item"]["ID"]:
                                     final_json[subject]["Weapons"][skin].update(
                                         {
@@ -208,7 +208,7 @@ class Loadouts:
                                         }
                                     )
 
-                    for weapon in valoApiWeapons.json()["data"]:
+                    for weapon in valoApiWeapons["data"]:
                         if skin == weapon["uuid"]:
                             final_json[subject]["Weapons"][skin].update(
                                 {
