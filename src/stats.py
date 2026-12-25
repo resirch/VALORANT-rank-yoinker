@@ -29,7 +29,7 @@ class Stats:
         # print(updated_data)
 
         with open(os.path.join(os.getenv('APPDATA'), "vry/stats.json"), "w") as f:
-            json.dump(updated_data, f)
+            f.write(json.dumps(updated_data))
     
     def read_data(self):
         try:
