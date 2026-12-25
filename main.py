@@ -347,7 +347,6 @@ try:
                 Wss.set_player_data(players_data)
 
                 server = coregame_stats.get("GamePodID", "")
-                presences.wait_for_presence(namesClass.get_players_puuid(Players))
                 names = namesClass.get_names_from_puuids(Players)
                 loadouts_arr = loadoutsClass.get_match_loadouts(
                     coregame.get_coregame_match_id(),
@@ -365,9 +364,6 @@ try:
 
                 heartbeat_data["map"] = (map_urls[coregame_stats["MapID"].lower()],)
                 with richConsole.status("Loading Players...") as status:
-                    partyOBJ = menu.get_party_json(
-                        namesClass.get_players_puuid(Players), presence
-                    )
                     # log(f"retrieved names dict: {names}")
                     Players.sort(
                         key=lambda Players: Players["PlayerIdentity"].get(
@@ -376,9 +372,7 @@ try:
                         reverse=True,
                     )
                     Players.sort(key=lambda Players: Players["TeamID"], reverse=True)
-                    partyCount = 0
                     partyNum = 0
-                    partyIcons = {}
                     lastTeamBoolean = False
                     lastTeam = "Red"
 
