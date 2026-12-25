@@ -163,6 +163,9 @@ try:
 
     richConsole = RichConsole()
 
+    # Match histories fetched during the agent selection, for the same match a minute later.
+    pregame_histories = {}
+
     firstTime = True
     firstPrint = True
     while True:
@@ -322,9 +325,10 @@ try:
                 log(f"Player PUUIDs for party check: {player_puuids}")
                 # Pass current_teams to find_parties
                 if cfg.get_feature_flag("party_finder"):
-                    party_assignments = find_parties(player_puuids, Requests, log, current_teams=current_teams)
+                    party_assignments = find_parties(player_puuids, Requests, log, current_teams=current_teams, match_history_cache=pregame_histories)
                 else:
                     party_assignments = {}
+                pregame_histories = {}
                 # --- End Find Parties ---
                 partyMembers = menu.get_party_members(Requests.puuid, presence)
                 partyMembersList = [a["Subject"] for a in partyMembers]
@@ -728,8 +732,9 @@ try:
                 player_puuids = [player["Subject"] for player in Players]
                 log(f"Player PUUIDs for party check: {player_puuids}")
                 # Do NOT pass current_teams in PREGAME
+                pregame_histories = {}
                 if cfg.get_feature_flag("party_finder"):
-                    party_assignments = find_parties(player_puuids, Requests, log)
+                    party_assignments = find_parties(player_puuids, Requests, log, match_history_cache=pregame_histories)
                 else:
                     party_assignments = {}
                 # --- End Find Parties ---
@@ -1022,6 +1027,7 @@ try:
                 # --- Find Parties (Moved Before Loop) --- 
                 player_puuids = [player["Subject"] for player in Players]
                 log(f"Player PUUIDs for party check: {player_puuids}")
+                pregame_histories = {}
                 # Do NOT pass current_teams in MENUS
                 if cfg.get_feature_flag("party_finder"):
                     party_assignments = find_parties(player_puuids, Requests, log)
