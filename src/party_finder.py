@@ -56,11 +56,12 @@ def get_recent_match_history(puuid, Requests_obj, log_func, retries=2, backoff_f
             time.sleep(wait_time)
     return set()
 
-def find_parties(puuids: list[str], Requests_obj, log_func, current_teams: dict[str, str] | None = None) -> dict[str, tuple[str, str]]:
+def find_parties(puuids: list[str], Requests_obj, log_func, current_teams: dict[str, str] | None = None, match_history_cache: dict[str, set] | None = None) -> dict[str, tuple[str, str]]:
     """
     Identifies parties based on shared recent match history 
     (at least 4 shared matches in the last 5 retrieved from competitiveupdates endpoint).
     If current_teams is provided (for INGAME state), it also ensures members are on the same current team.
+    Match histories already in match_history_cache are not fetched again, and new ones are added to it.
     Returns a dictionary mapping PUUIDs to their assigned party tuple (number_string, color_hex).
     """
     if not puuids:
@@ -70,7 +71,8 @@ def find_parties(puuids: list[str], Requests_obj, log_func, current_teams: dict[
     start_time = time.time()
 
     # Cache will store {puuid: {match_id1, match_id2, ...}}
-    match_history_cache = {}
+    if match_history_cache is None:
+        match_history_cache = {}
     party_assignments = {}
     checked_puuids = set()
     # Keep track of the next party number to assign
@@ -84,7 +86,6 @@ def find_parties(puuids: list[str], Requests_obj, log_func, current_teams: dict[
         if puuid not in match_history_cache:
             # Use the updated history function
             match_history_cache[puuid] = get_recent_match_history(puuid, Requests_obj, log_func)
-            time.sleep(0.1) 
 
     log_func("Finished fetching history. Identifying parties...")
     log_func(f"Match History Cache Contents: {match_history_cache}") 
