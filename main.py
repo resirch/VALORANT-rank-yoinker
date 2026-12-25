@@ -384,6 +384,7 @@ try:
 
                     already_played_with = []
                     stats_data = stats.read_data()
+                    new_stats = {}
 
                     for p in Players:
                         if p["Subject"] == Requests.puuid:
@@ -702,20 +703,17 @@ try:
                             ),
                         }
 
-                        stats.save_data(
-                            {
-                                player["Subject"]: {
-                                    "name": names[player["Subject"]],
-                                    "agent": agent_dict.get(player["CharacterID"].lower(), "Unknown"),
-                                    "map": current_map,
-                                    "rank": playerRank["rank"],
-                                    "rr": rr,
-                                    "match_id": coregame.match_id,
-                                    "epoch": time.time(),
-                                }
-                            }
-                        )
+                        new_stats[player["Subject"]] = {
+                            "name": names[player["Subject"]],
+                            "agent": agent_dict.get(player["CharacterID"].lower(), "Unknown"),
+                            "map": current_map,
+                            "rank": playerRank["rank"],
+                            "rr": rr,
+                            "match_id": coregame.match_id,
+                            "epoch": time.time(),
+                        }
                         # bar()
+                    stats.save_data(new_stats)
             elif game_state == "PREGAME":
                 already_played_with = []
                 pregame_stats = pregame.get_pregame_stats()
