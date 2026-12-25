@@ -60,10 +60,8 @@ class Presences:
         }
 
     def wait_for_presence(self, PlayersPuuids):
-        while True:
-            presence = self.get_presence()
-            for puuid in PlayersPuuids:
-                if puuid not in str(presence):
-                    time.sleep(1)
-                    continue
-            break
+        # Some players may never show up here, e.g. strangers. Give all the missing ones one second together,
+        # not one second each.
+        presence = str(self.get_presence())
+        if any(puuid not in presence for puuid in PlayersPuuids):
+            time.sleep(1)
