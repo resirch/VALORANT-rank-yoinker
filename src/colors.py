@@ -38,13 +38,11 @@ class Colors:
         return Teamcolor
 
     def get_rgb_color_from_skin(self, skin_id, valoApiSkins):
-        json_data = valoApiSkins.json()
-        
-        if "data" not in json_data:
+        if "data" not in valoApiSkins:
             self.log("Skins API response missing 'data'.")
             return None
         
-        for skin in json_data["data"]:
+        for skin in valoApiSkins["data"]:
             if skin_id == skin["uuid"]:
                 return self.tier_dict.get(skin.get('contentTierUuid'))
 
