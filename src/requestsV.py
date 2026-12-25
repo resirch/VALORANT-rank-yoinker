@@ -10,7 +10,9 @@ import sys
 import zipfile
 import io
 import subprocess
+from requests.adapters import HTTPAdapter
 from requests.exceptions import ConnectionError
+from urllib3.util.retry import Retry
 
 class Requests:
     def __init__(self, version, log, Error):
@@ -19,6 +21,11 @@ class Requests:
         self.headers = {}
         self.log = log
 
+        # Keeps the connections to the Riot servers open, so that not every request needs a new handshake.
+        # An open connection can be closed by the server at any time, hence the retries. (PUT only looks up names.)
+        self.session = requests.Session()
+        self.session.mount("https://", HTTPAdapter(max_retries=Retry(
+            total=2, status=0, redirect=0, allowed_methods=None, raise_on_status=False)))
 
         self.lockfile = self.get_lockfile()
         self.region = self.get_region()
@@ -100,7 +107,7 @@ class Requests:
     def fetch(self, url_type: str, endpoint: str, method: str, rate_limit_seconds=5):
         try:
             if url_type == "glz":
-                response = requests.request(method, self.glz_url + endpoint, headers=self.get_headers(), verify=False)
+                response = self.session.request(method, self.glz_url + endpoint, headers=self.get_headers(), verify=False)
                 self.log(f"fetch: url: '{url_type}', endpoint: {endpoint}, method: {method},"
                     f" response code: {response.status_code}")
 
@@ -124,7 +131,7 @@ class Requests:
                     self.fetch(url_type, endpoint, method)
                 return response.json()
             elif url_type == "pd":
-                response = requests.request(method, self.pd_url + endpoint, headers=self.get_headers(), verify=False)
+                response = self.session.request(method, self.pd_url + endpoint, headers=self.get_headers(), verify=False)
                 self.log(
                     f"fetch: url: '{url_type}', endpoint: {endpoint}, method: {method},"
                     f" response code: {response.status_code}")
@@ -174,7 +181,7 @@ class Requests:
                 self.log(f"Failed to connect to local client after {max_retries} attempts.")
                 return None
             elif url_type == "custom":
-                response = requests.request(method, f"{endpoint}", headers=self.get_headers(), verify=False)
+                response = self.session.request(method, f"{endpoint}", headers=self.get_headers(), verify=False)
                 self.log(
                     f"fetch: url: '{url_type}', endpoint: {endpoint}, method: {method},"
                     f" response code: {response.status_code}")
