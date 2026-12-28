@@ -21,14 +21,11 @@ class Names:
         except (FileNotFoundError, json.JSONDecodeError):
             return {}
 
-    def check_and_update_name(self, puuid, current_name, force_show=False):
+    def check_and_update_name(self, puuid, current_name, stats_data, force_show=False):
         # If force_show is True, ignore any stored value and update with current full name.
         if force_show:
             return current_name
 
-        # Load stats data to get previous names
-        stats_data = self.get_stats_data()
-        
         # If we've seen this player before, compare names.
         if puuid in stats_data and len(stats_data[puuid]) > 0:
             # Get the most recent entry for this player
@@ -68,7 +65,7 @@ class Names:
             verify=False
         )
         full_name = response.json()[0]["GameName"] + "#" + response.json()[0]["TagLine"]
-        return self.check_and_update_name(puuid, full_name, force_show=force_show)
+        return self.check_and_update_name(puuid, full_name, self.get_stats_data(), force_show=force_show)
 
     def get_multiple_names_from_puuid(self, puuids, force_show=False):
         response = requests.put(
@@ -87,10 +84,11 @@ class Names:
             )
 
         name_dict = {}
+        stats_data = self.get_stats_data()
         for player in response.json():
             puuid = player["Subject"]
             full_name = f"{player['GameName']}#{player['TagLine']}"
-            name_dict[puuid] = self.check_and_update_name(puuid, full_name, force_show=force_show)
+            name_dict[puuid] = self.check_and_update_name(puuid, full_name, stats_data, force_show=force_show)
         return name_dict
 
     def get_names_from_puuids(self, players, force_show=False):
