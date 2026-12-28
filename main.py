@@ -258,6 +258,8 @@ try:
 
         if True:
             log(f"getting new {game_state} scoreboard")
+            # Do not rely on connections from before the last match.
+            Requests.session.close()
             lastGameState = game_state
             game_state_dict = {
                 "INGAME": color("In-Game", fore=(241, 39, 39)),

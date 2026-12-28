@@ -1,5 +1,4 @@
 import json
-import requests
 import os
 from src.constants import hide_names  # import the global flag
 
@@ -61,7 +60,7 @@ class Names:
             return current_name
 
     def get_name_from_puuid(self, puuid, force_show=False):
-        response = requests.put(
+        response = self.Requests.session.put(
             self.Requests.pd_url + "/name-service/v2/players",
             headers=self.Requests.get_headers(),
             json=[puuid],
@@ -71,7 +70,7 @@ class Names:
         return self.check_and_update_name(puuid, full_name, force_show=force_show)
 
     def get_multiple_names_from_puuid(self, puuids, force_show=False):
-        response = requests.put(
+        response = self.Requests.session.put(
             self.Requests.pd_url + "/name-service/v2/players",
             headers=self.Requests.get_headers(),
             json=puuids,
@@ -79,7 +78,7 @@ class Names:
         )
         if 'errorCode' in response.json():
             self.log(f'{response.json()["errorCode"]}, new token retrieved')
-            response = requests.put(
+            response = self.Requests.session.put(
                 self.Requests.pd_url + "/name-service/v2/players",
                 headers=self.Requests.get_headers(refresh=True),
                 json=puuids,
